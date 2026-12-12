@@ -1,0 +1,30 @@
+1. Total Failed Login Attempts
+
+index=main "Failed password"
+| stats count
+
+2. Failed Login Attempts by Source IP
+
+index=main "Failed password"
+| rex "from (?<src_ip>\d+.\d+.\d+.\d+)"
+| stats count by src_ip
+| sort -count
+
+3. Detect Possible Brute Force Activity
+
+index=main "Failed password"
+| rex "from (?<src_ip>\d+.\d+.\d+.\d+)"
+| stats count by src_ip
+| where count > 5
+
+4. Failed Login Attempts by Username
+
+index=main "Failed password"
+| rex "Failed password for (invalid user )?(?<username>\S+)"
+| stats count by username
+
+5. Successful Login Analysis
+
+index=main "Accepted password"
+| rex "from (?<src_ip>\d+.\d+.\d+.\d+)"
+| stats count by src_ip
